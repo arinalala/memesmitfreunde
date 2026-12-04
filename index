@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Diagnostics</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #020503;
+  color: #00ff66;
+  font-family: "Courier New", monospace;
+  overflow: hidden;
+}
+
+#terminal {
+  padding: 25px;
+  height: 100vh;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.7;
+  text-shadow: 0 0 8px #00ff66;
+}
+
+.line {
+  margin: 3px 0;
+  animation: appear 0.3s ease;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.red {
+  color: #ff2222;
+  text-shadow: 0 0 10px red;
+}
+
+.yellow {
+  color: #ffe600;
+}
+
+#startScreen {
+  position: fixed;
+  inset: 0;
+  background: #020503;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  z-index: 5;
+  padding: 20px;
+}
+
+.startBox {
+  border: 1px solid #00ff66;
+  padding: 35px;
+  max-width: 500px;
+  box-shadow: 0 0 30px #00ff6633;
+}
+
+h1 {
+  color: #ff2222;
+  text-shadow: 0 0 15px red;
+}
+
+button {
+  background: #00ff66;
+  color: black;
+  border: none;
+  padding: 14px 25px;
+  font-family: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 20px;
+  font-size: 15px;
+}
+
+button:hover {
+  background: white;
+}
+
+#warning {
+  position: fixed;
+  inset: 0;
+  background: rgba(100,0,0,0.95);
+  color: white;
+  display: none;
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  animation: flicker 0.15s infinite;
+}
+
+.warning-content {
+  max-width: 700px;
+}
+
+.warning-content h1 {
+  font-size: clamp(35px, 8vw, 75px);
+}
+
+#countdown {
+  font-size: 70px;
+  color: #ff3333;
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.88; }
+}
+
+#reveal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #020503;
+  color: #00ff66;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px;
+}
+
+.revealBox {
+  max-width: 600px;
+}
+
+.revealBox h1 {
+  color: #00ff66;
+  text-shadow: 0 0 20px #00ff66;
+  font-size: clamp(30px, 7vw, 55px);
+}
+
+.small {
+  font-size: 12px;
+  color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<div id="startScreen">
+  <div class="startBox">
+    <h1>⚠ SYSTEM DIAGNOSTICS ⚠</h1>
+    <p>Unknown background activity detected.</p>
+    <p>Security verification required.</p>
+    <p class="small">SIMULATED TERMINAL EXPERIENCE</p>
+    <button onclick="startPrank()">INITIALIZE SYSTEM</button>
+    <p class="small">Press ESC at any time to end the simulation.</p>
+  </div>
+</div>
+
+<div id="terminal"></div>
+
+<div id="warning">
+  <div class="warning-content">
+    <h1>⚠ SYSTEM COMPROMISED ⚠</h1>
+    <p>UNAUTHORIZED SIMULATION DETECTED</p>
+    <p>FINAL DIAGNOSTIC SEQUENCE</p>
+    <div id="countdown">5</div>
+    <p>PLEASE REMAIN CALM</p>
+  </div>
+</div>
+
+<div id="reveal">
+  <div class="revealBox">
+    <h1>HAHAHAHA 😂</h1>
+    <h2>YOU'VE BEEN PRANKED.</h2>
+    <p>There is no hacker.</p>
+    <p>There is no security breach.</p>
+    <p>Your computer is completely fine.</p>
+    <br>
+    <h2 style="color:white">
+      YOUR FRIEND DID THIS TO YOU.
+    </h2>
+    <p>Go complain to them. 😂</p>
+    <button onclick="location.reload()">RUN IT AGAIN</button>
+  </div>
+</div>
+
+<script>
+const terminal = document.getElementById("terminal");
+
+let stopped = false;
+
+const messages = [
+  ["[BOOT] Initializing remote diagnostic simulation...", "green"],
+  ["[OK] Establishing fictional secure connection...", "green"],
+  ["[SCAN] Scanning simulated system environment...", "green"],
+  ["[OK] Simulation environment loaded.", "green"],
+  ["[WARN] Unknown activity detected.", "yellow"],
+  ["[ERROR] Unexpected response received.", "red"],
+  ["[TRACE] Analyzing fictional access logs...", "green"],
+  ["[WARN] External signal detected.", "yellow"],
+  ["[ERROR] Security protocol interrupted.", "red"],
+  ["[SYSTEM] Rechecking simulation integrity...", "green"],
+  ["[ERROR] Integrity check failed.", "red"],
+  ["[ALERT] CRITICAL WARNING.", "red"],
+  ["[SYSTEM] Preparing emergency sequence...", "yellow"],
+  ["[ERROR] Unexpected diagnostic result.", "red"],
+  ["[SYSTEM] FINAL WARNING.", "red"]
+];
+
+function addLine(message, color) {
+  const div = document.createElement("div");
+  div.className = "line " + color;
+  div.textContent = message;
+  terminal.appendChild(div);
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function startPrank() {
+  if (stopped) return;
+
+  document.getElementById("startScreen").style.display = "none";
+
+  for (const [message, color] of messages) {
+    if (stopped) return;
+
+    addLine(message, color);
+
+    await wait(650 + Math.random() * 500);
+  }
+
+  if (stopped) return;
+
+  await wait(1000);
+
+  const warning = document.getElementById("warning");
+  warning.style.display = "flex";
+
+  let count = 5;
+  const countdown = document.getElementById("countdown");
+
+  countdown.textContent = count;
+
+  const timer = setInterval(() => {
+    if (stopped) {
+      clearInterval(timer);
+      return;
+    }
+
+    count--;
+    countdown.textContent = count;
+
+    if (count <= 0) {
+      clearInterval(timer);
+      showReveal();
+    }
+  }, 1000);
+}
+
+function showReveal() {
+  document.getElementById("warning").style.display = "none";
+  document.getElementById("reveal").style.display = "flex";
+  document.body.style.overflow = "auto";
+}
+
+function stopPrank() {
+  stopped = true;
+  document.getElementById("warning").style.display = "none";
+  document.getElementById("reveal").style.display = "flex";
+  document.getElementById("reveal").innerHTML = `
+    <div class="revealBox">
+      <h1>SIMULATION ENDED</h1>
+      <h2>Everything is fine. 😂</h2>
+      <p>This was just a harmless prank webpage.</p>
+      <button onclick="location.reload()">CLOSE / RESTART</button>
+    </div>
+  `;
+  document.body.style.overflow = "auto";
+}
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    stopPrank();
+  }
+});
+</script>
+
+</body>
+</html>
